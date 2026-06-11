@@ -1,0 +1,189 @@
+module: Product Management
+version: 0.6
+domain: Inventory
+
+routes:
+  - path: /inventory/products
+    name: Product List
+    component: ProductListPage
+    permission: product.view
+
+  - path: /inventory/products/create
+    name: Create Product
+    component: ProductCreatePage
+    permission: product.create
+
+  - path: /inventory/products/:id
+    name: Product Detail
+    component: ProductDetailPage
+    permission: product.view
+
+  - path: /inventory/products/:id/edit
+    name: Edit Product
+    component: ProductEditPage
+    permission: product.update
+
+pages:
+  product_list:
+    title: Product Management
+    route: /inventory/products
+    api: GET /api/v1/products
+    table_columns:
+      - code
+      - name
+      - product_type
+      - category
+      - unit
+      - status
+      - updated_at
+    search:
+      enabled: true
+      fields:
+        - code
+        - name
+        - sku
+        - barcode
+    filters:
+      - status
+      - product_type
+      - category_id
+      - unit_id
+      - brand_id
+    actions:
+      - name: create
+        label: Create Product
+        permission: product.create
+      - name: view
+        label: View
+        permission: product.view
+      - name: edit
+        label: Edit
+        permission: product.update
+
+  product_form:
+    used_by:
+      - create
+      - edit
+    sections:
+      - name: basic_information
+        title: Basic Information
+        fields:
+          - name: code
+            label: Product Code
+            type: text
+            readonly_when_auto_generate: true
+            placeholder: Auto generate if empty
+          - name: name
+            label: Product Name
+            type: text
+            required: true
+          - name: description
+            label: Description
+            type: textarea
+          - name: product_type
+            label: Product Type
+            type: select
+            required: true
+            options:
+              - STOCK
+              - SERVICE
+              - RAW_MATERIAL
+              - FINISHED_GOODS
+              - CONSUMABLE
+
+      - name: classification
+        title: Classification
+        fields:
+          - name: category_id
+            label: Category
+            type: select
+            source: product_categories
+          - name: unit_id
+            label: Unit
+            type: select
+            source: product_units
+            required: true
+          - name: brand_id
+            label: Brand
+            type: select
+            source: product_brands
+
+      - name: inventory_and_tax
+        title: Inventory and Tax
+        fields:
+          - name: sku
+            label: SKU
+            type: text
+          - name: barcode
+            label: Barcode
+            type: text
+          - name: tax_type
+            label: Tax Type
+            type: select
+            required: true
+            default: VATABLE
+            options:
+              - VATABLE
+              - NON_VAT
+              - EXEMPT
+          - name: cost_method
+            label: Cost Method
+            type: select
+            required: true
+            default: AVERAGE
+            options:
+              - FIFO
+              - AVERAGE
+              - SPECIFIC
+
+    form_actions:
+      - name: save_draft
+        label: Save Draft
+      - name: save_and_activate
+        label: Save & Activate
+        permission: product.activate
+      - name: cancel
+        label: Cancel
+
+  product_detail:
+    route: /inventory/products/:id
+    api: GET /api/v1/products/:id
+    sections:
+      - basic_information
+      - classification
+      - inventory_and_tax
+      - barcode_list
+      - price_list
+      - supplier_list
+      - audit_log
+    actions:
+      - name: edit
+        label: Edit
+        permission: product.update
+      - name: activate
+        label: Activate
+        permission: product.activate
+        visible_when:
+          status: DRAFT
+      - name: deactivate
+        label: Deactivate
+        permission: product.deactivate
+        visible_when:
+          status: ACTIVE
+      - name: reactivate
+        label: Reactivate
+        permission: product.reactivate
+        visible_when:
+          status: INACTIVE
+      - name: mark_obsolete
+        label: Mark Obsolete
+        permission: product.obsolete
+        visible_when:
+          status:
+            - ACTIVE
+            - INACTIVE
+      - name: delete
+        label: Delete
+        permission: product.delete
+        visible_when:
+          status: DRAFT

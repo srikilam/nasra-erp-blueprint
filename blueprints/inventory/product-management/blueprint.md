@@ -154,3 +154,22 @@ Version 0.5 เพิ่ม API Contract สำหรับ Product Management
 - Permission per Endpoint
 - Error Codes
 - API Business Rules
+
+## 15. Version 0.6 - UI Contract
+
+Version 0.6 เพิ่ม UI Contract สำหรับ Product Management
+
+ไฟล์หลัก:
+
+- ui.contract.yaml
+- ui.md
+
+เนื้อหาที่เพิ่ม:
+
+- Route
+- Page List
+- List Columns
+- Search / Filter
+- Form Sections
+- Detail Actions
+- UI Rules
