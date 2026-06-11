@@ -1,0 +1,70 @@
+module: Product Management
+version: 0.3
+domain: Inventory
+
+entities:
+  product:
+    table: products
+    description: ข้อมูลสินค้าหลัก
+
+  product_category:
+    table: product_categories
+    description: หมวดหมู่สินค้า
+
+  product_unit:
+    table: product_units
+    description: หน่วยนับสินค้า
+
+  product_brand:
+    table: product_brands
+    description: ยี่ห้อสินค้า
+
+  product_barcode:
+    table: product_barcodes
+    description: บาร์โค้ดหลายรูปแบบของสินค้า
+
+  product_price:
+    table: product_prices
+    description: ราคาขายหลายประเภท
+
+  product_supplier:
+    table: product_suppliers
+    description: ความสัมพันธ์ระหว่างสินค้าและผู้ขาย
+
+relationships:
+  - source: product
+    target: product_category
+    type: many_to_one
+    foreign_key: category_id
+
+  - source: product
+    target: product_unit
+    type: many_to_one
+    foreign_key: unit_id
+
+  - source: product
+    target: product_brand
+    type: many_to_one
+    foreign_key: brand_id
+
+  - source: product
+    target: product_barcode
+    type: one_to_many
+    foreign_key: product_id
+
+  - source: product
+    target: product_price
+    type: one_to_many
+    foreign_key: product_id
+
+  - source: product
+    target: product_supplier
+    type: one_to_many
+    foreign_key: product_id
+
+business_notes:
+  - Product 1 รายการต้องมี Unit หลักเสมอ
+  - Product 1 รายการอาจมีหลาย Barcode ได้
+  - Product 1 รายการอาจมีหลายราคาขายได้
+  - Product 1 รายการอาจซื้อจากหลาย Supplier ได้
+  - Product Category, Unit, Brand เป็น Master Data

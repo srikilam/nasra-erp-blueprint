@@ -94,3 +94,25 @@ Version 0.2 เพิ่มรายละเอียดเชิงโคร�
 - Validation Rules
 - Search / Filter / Sort Fields
 - Sample Data
+
+
+## 12. Version 0.3 - Data Model / ERD
+
+Version 0.3 เพิ่ม Data Model และ Relationship ของ Product Management
+
+ไฟล์หลัก:
+
+- erd.md
+- relationships.yaml
+
+เนื้อหาที่เพิ่ม:
+
+- Product Related Entities
+- Product Category
+- Product Unit
+- Product Brand
+- Product Barcode
+- Product Price
+- Product Supplier
+- Relationship Summary
+- Business Data Model Rules
