@@ -134,3 +134,23 @@ Version 0.4 เพิ่ม Workflow ของ Product Lifecycle
 - Permission Matrix
 - Workflow Business Rules
 - Audit Log Rules
+
+
+## 14. Version 0.5 - API Contract
+
+Version 0.5 เพิ่ม API Contract สำหรับ Product Management
+
+ไฟล์หลัก:
+
+- api.contract.yaml
+- api.md
+
+เนื้อหาที่เพิ่ม:
+
+- Endpoint List
+- Request Body
+- Response Body
+- Query Parameters
+- Permission per Endpoint
+- Error Codes
+- API Business Rules

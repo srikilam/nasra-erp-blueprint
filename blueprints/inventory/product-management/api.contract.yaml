@@ -1,0 +1,229 @@
+module: Product Management
+version: 0.5
+domain: Inventory
+
+base_path: /api/v1/products
+
+endpoints:
+  - method: GET
+    path: /
+    name: list_products
+    description: แสดงรายการสินค้า
+    permissions: [product.view]
+    query_params:
+      - name: page
+        type: integer
+        default: 1
+      - name: limit
+        type: integer
+        default: 20
+      - name: search
+        type: string
+        required: false
+      - name: status
+        type: enum
+        values: [DRAFT, ACTIVE, INACTIVE, OBSOLETE]
+        required: false
+      - name: product_type
+        type: enum
+        values: [STOCK, SERVICE, RAW_MATERIAL, FINISHED_GOODS, CONSUMABLE]
+        required: false
+      - name: category_id
+        type: uuid
+        required: false
+    response:
+      status: 200
+      type: paginated_list
+      entity: product
+
+  - method: GET
+    path: /{id}
+    name: get_product_detail
+    description: ดูรายละเอียดสินค้า
+    permissions: [product.view]
+    path_params:
+      - name: id
+        type: uuid
+        required: true
+    response:
+      status: 200
+      type: object
+      entity: product
+
+  - method: POST
+    path: /
+    name: create_product
+    description: สร้างสินค้าใหม่
+    permissions: [product.create]
+    request_body:
+      required: [name, unit_id, product_type]
+      fields:
+        - name: code
+          type: string
+          required: false
+          description: ถ้าไม่ส่ง ระบบ generate อัตโนมัติ
+        - name: name
+          type: string
+          required: true
+        - name: description
+          type: text
+          required: false
+        - name: product_type
+          type: enum
+          values: [STOCK, SERVICE, RAW_MATERIAL, FINISHED_GOODS, CONSUMABLE]
+          required: true
+        - name: sku
+          type: string
+          required: false
+        - name: category_id
+          type: uuid
+          required: false
+        - name: unit_id
+          type: uuid
+          required: true
+        - name: brand_id
+          type: uuid
+          required: false
+        - name: tax_type
+          type: enum
+          values: [VATABLE, NON_VAT, EXEMPT]
+          required: false
+          default: VATABLE
+        - name: cost_method
+          type: enum
+          values: [FIFO, AVERAGE, SPECIFIC]
+          required: false
+          default: AVERAGE
+    response:
+      status: 201
+      type: object
+      entity: product
+
+  - method: PUT
+    path: /{id}
+    name: update_product
+    description: แก้ไขสินค้า
+    permissions: [product.update]
+    path_params:
+      - name: id
+        type: uuid
+        required: true
+    request_body:
+      fields:
+        - name: name
+          type: string
+          required: false
+        - name: description
+          type: text
+          required: false
+        - name: sku
+          type: string
+          required: false
+        - name: category_id
+          type: uuid
+          required: false
+        - name: unit_id
+          type: uuid
+          required: false
+        - name: brand_id
+          type: uuid
+          required: false
+        - name: tax_type
+          type: enum
+          values: [VATABLE, NON_VAT, EXEMPT]
+          required: false
+        - name: cost_method
+          type: enum
+          values: [FIFO, AVERAGE, SPECIFIC]
+          required: false
+    response:
+      status: 200
+      type: object
+      entity: product
+
+  - method: DELETE
+    path: /{id}
+    name: delete_product
+    description: ลบสินค้า
+    permissions: [product.delete]
+    business_rules:
+      - delete ได้เฉพาะสินค้า DRAFT
+      - ห้าม delete ถ้ามี transaction
+    response:
+      status: 204
+
+  - method: POST
+    path: /{id}/activate
+    name: activate_product
+    description: เปิดใช้งานสินค้า
+    permissions: [product.activate]
+    business_rules:
+      - เปลี่ยนสถานะจาก DRAFT เป็น ACTIVE เท่านั้น
+      - ต้องมี code, name, unit_id, product_type, tax_type, cost_method
+    response:
+      status: 200
+      type: object
+      entity: product
+
+  - method: POST
+    path: /{id}/deactivate
+    name: deactivate_product
+    description: ปิดใช้งานสินค้า
+    permissions: [product.deactivate]
+    business_rules:
+      - เปลี่ยนสถานะจาก ACTIVE เป็น INACTIVE เท่านั้น
+    response:
+      status: 200
+      type: object
+      entity: product
+
+  - method: POST
+    path: /{id}/reactivate
+    name: reactivate_product
+    description: เปิดใช้งานสินค้าอีกครั้ง
+    permissions: [product.reactivate]
+    business_rules:
+      - เปลี่ยนสถานะจาก INACTIVE เป็น ACTIVE เท่านั้น
+      - ทำได้เฉพาะ Admin
+    response:
+      status: 200
+      type: object
+      entity: product
+
+  - method: POST
+    path: /{id}/obsolete
+    name: mark_product_obsolete
+    description: เลิกใช้สินค้าถาวร
+    permissions: [product.obsolete]
+    business_rules:
+      - เปลี่ยนสถานะจาก ACTIVE หรือ INACTIVE เป็น OBSOLETE
+      - OBSOLETE ห้ามกลับมา ACTIVE
+    response:
+      status: 200
+      type: object
+      entity: product
+
+errors:
+  - code: PRODUCT_CODE_DUPLICATE
+    http_status: 409
+    message: Product code already exists
+
+  - code: PRODUCT_SKU_DUPLICATE
+    http_status: 409
+    message: Product SKU already exists
+
+  - code: PRODUCT_NOT_FOUND
+    http_status: 404
+    message: Product not found
+
+  - code: PRODUCT_CANNOT_DELETE
+    http_status: 400
+    message: Product used in transaction cannot be deleted
+
+  - code: PRODUCT_INVALID_STATUS_TRANSITION
+    http_status: 400
+    message: Invalid product status transition
+
+  - code: PRODUCT_REQUIRED_FIELD_MISSING
+    http_status: 422
+    message: Required field is missing
