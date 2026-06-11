@@ -116,3 +116,21 @@ Version 0.3 เพิ่ม Data Model และ Relationship ของ Product 
 - Product Supplier
 - Relationship Summary
 - Business Data Model Rules
+
+
+## 13. Version 0.4 - Workflow / Business Process
+
+Version 0.4 เพิ่ม Workflow ของ Product Lifecycle
+
+ไฟล์หลัก:
+
+- workflow.md
+- workflow.yaml
+
+เนื้อหาที่เพิ่ม:
+
+- Product Status Lifecycle
+- Workflow Transition
+- Permission Matrix
+- Workflow Business Rules
+- Audit Log Rules

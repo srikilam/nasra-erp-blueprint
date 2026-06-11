@@ -1,0 +1,84 @@
+module: Product Management
+version: 0.4
+domain: Inventory
+
+workflow:
+  name: Product Lifecycle
+
+states:
+  - DRAFT
+  - ACTIVE
+  - INACTIVE
+  - OBSOLETE
+
+transitions:
+  - from: null
+    to: DRAFT
+    action: create_product
+    description: สร้างสินค้าใหม่
+
+  - from: DRAFT
+    to: ACTIVE
+    action: activate_product
+    description: เปิดใช้งานสินค้า
+
+  - from: ACTIVE
+    to: INACTIVE
+    action: deactivate_product
+    description: ปิดใช้งานชั่วคราว
+
+  - from: INACTIVE
+    to: ACTIVE
+    action: reactivate_product
+    description: เปิดใช้งานสินค้าอีกครั้ง
+
+  - from: ACTIVE
+    to: OBSOLETE
+    action: mark_obsolete
+    description: เลิกใช้สินค้า
+
+  - from: INACTIVE
+    to: OBSOLETE
+    action: mark_obsolete
+    description: เลิกใช้สินค้า
+
+business_rules:
+  - DRAFT product ยังไม่สามารถใช้ในธุรกรรมได้
+  - ACTIVE product สามารถใช้ใน Purchase, Sales, Inventory ได้
+  - INACTIVE product ห้ามใช้สร้างธุรกรรมใหม่
+  - OBSOLETE product ห้ามกลับมา ACTIVE
+  - Product ที่มี transaction แล้วห้าม delete
+  - Product ที่ยังไม่มี transaction สามารถ delete ได้เฉพาะสถานะ DRAFT
+
+permissions:
+  create_product:
+    - Admin
+    - Inventory Manager
+
+  activate_product:
+    - Admin
+    - Inventory Manager
+
+  deactivate_product:
+    - Admin
+    - Inventory Manager
+
+  reactivate_product:
+    - Admin
+
+  mark_obsolete:
+    - Admin
+
+  delete_product:
+    - Admin
+
+audit_log:
+  enabled: true
+  track_actions:
+    - create_product
+    - update_product
+    - activate_product
+    - deactivate_product
+    - reactivate_product
+    - mark_obsolete
+    - delete_product
