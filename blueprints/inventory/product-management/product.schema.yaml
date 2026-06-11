@@ -1,0 +1,173 @@
+module: Product Management
+version: 0.2
+domain: Inventory
+
+description: >
+  ใช้จัดการข้อมูลสินค้าและบริการที่ใช้ร่วมกับ Inventory, Purchase, Sales และ Finance
+
+entity: product
+
+code_generation:
+  field: code
+  auto_generate: true
+  prefix: PROD
+  running_length: 6
+  example: PROD000001
+
+fields:
+  - name: id
+    type: uuid
+    required: true
+    primary_key: true
+
+  - name: code
+    type: string
+    max_length: 50
+    required: true
+    unique: true
+    auto_generate: true
+    description: รหัสสินค้า
+
+  - name: name
+    type: string
+    max_length: 255
+    required: true
+    description: ชื่อสินค้า
+
+  - name: description
+    type: text
+    required: false
+    description: รายละเอียดสินค้า
+
+  - name: product_type
+    type: enum
+    required: true
+    default: STOCK
+    values:
+      - STOCK
+      - SERVICE
+      - RAW_MATERIAL
+      - FINISHED_GOODS
+      - CONSUMABLE
+
+  - name: sku
+    type: string
+    max_length: 100
+    required: false
+    unique: true
+    description: รหัส SKU
+
+  - name: barcode
+    type: string
+    max_length: 100
+    required: false
+    unique: false
+    description: บาร์โค้ดสินค้า
+
+  - name: category_id
+    type: uuid
+    required: false
+    relation:
+      table: product_categories
+      type: many_to_one
+
+  - name: unit_id
+    type: uuid
+    required: true
+    relation:
+      table: product_units
+      type: many_to_one
+
+  - name: brand_id
+    type: uuid
+    required: false
+    relation:
+      table: product_brands
+      type: many_to_one
+
+  - name: tax_type
+    type: enum
+    required: true
+    default: VATABLE
+    values:
+      - VATABLE
+      - NON_VAT
+      - EXEMPT
+
+  - name: cost_method
+    type: enum
+    required: true
+    default: AVERAGE
+    values:
+      - FIFO
+      - AVERAGE
+      - SPECIFIC
+
+  - name: status
+    type: enum
+    required: true
+    default: DRAFT
+    values:
+      - DRAFT
+      - ACTIVE
+      - INACTIVE
+      - OBSOLETE
+
+  - name: created_at
+    type: datetime
+    required: true
+
+  - name: updated_at
+    type: datetime
+    required: true
+
+validation_rules:
+  - code must be unique
+  - sku must be unique when provided
+  - name is required
+  - unit_id is required
+  - product_type is required
+  - status is required
+  - inactive product cannot be used in new transactions
+  - product used in transaction cannot be deleted
+
+searchable_fields:
+  - code
+  - name
+  - sku
+  - barcode
+
+filter_fields:
+  - status
+  - product_type
+  - category_id
+  - unit_id
+  - brand_id
+  - tax_type
+
+sortable_fields:
+  - code
+  - name
+  - created_at
+  - updated_at
+
+sample_data:
+  - code: PROD000001
+    name: Coca Cola 325ml
+    product_type: STOCK
+    sku: COKE-325
+    barcode: "885000000001"
+    unit: CAN
+    tax_type: VATABLE
+    cost_method: AVERAGE
+    status: ACTIVE
+
+  - code: PROD000002
+    name: Delivery Service
+    product_type: SERVICE
+    sku: SERVICE-DELIVERY
+    barcode: null
+    unit: SERVICE
+    tax_type: VATABLE
+    cost_method: AVERAGE
+    status: ACTIVE

@@ -77,3 +77,20 @@
 - Edit product
 - Deactivate product
 - Delete product used in transaction
+
+## 11. Version 0.2 - Data Definition
+
+Version 0.2 เพิ่มรายละเอียดเชิงโครงสร้างข้อมูล เพื่อให้ AI สามารถนำไปใช้ Generate Database, API, Form และ Validation ได้
+
+ไฟล์หลัก:
+
+- product.schema.yaml
+
+เนื้อหาที่เพิ่ม:
+
+- Field Definitions
+- Enum Definitions
+- Code Generation Rule
+- Validation Rules
+- Search / Filter / Sort Fields
+- Sample Data
